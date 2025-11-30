@@ -1,73 +1,40 @@
-# React + TypeScript + Vite
+# React
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Para criar um projeto utilize `npm create vite@latest`
 
-Currently, two official plugins are available:
+## Estrutura do projeto
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+meu-projeto/
 
-## React Compiler
+├─ public/              # Arquivos estáticos servidos diretamente
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+│  └─ favicon.ico       # Exemplo de favicon
 
-## Expanding the ESLint configuration
+│  └─ logo.svg          # Exemplo de imagem acessível por URL
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+├─ src/                 # Código-fonte da aplicação
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+│  ├─ assets/           # Imagens, ícones, fontes importados no código
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+│  │  └─ react.svg
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+│  ├─ App.tsx           # Componente principal da aplicação
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+│  ├─ main.tsx          # Ponto de entrada, renderiza <App />
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+│  └─ index.css         # Estilos globais
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+├─ index.html           # é o arquivo base que o Vite serve e injeta seu app.
+
+├─ .gitignore           # Arquivos/pastas ignorados pelo Git (node_modules, dist)
+
+├─ package.json         # Lista dependências e scripts (npm run dev, build, preview)
+
+├─ vite.config.js       # Configuração do Vite (plugins, paths, etc.)
+
+├─ README.md            # Documentação inicial
+
+└─ node_modules/        # Dependências instaladas
+
+
+Ou seja, o main.tsx conecta o HTML com o React. Tudo que você escreve dentro de App.tsx aparece dentro do <div id="root"> do index.html
