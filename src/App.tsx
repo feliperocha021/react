@@ -1,10 +1,10 @@
 import './App.css'
-import FlippingCard from './components/FrameMotion/FlippingCard';
+import UseScroll from './components/FrameMotion/UseScroll';
 
 const App = () => {
   return (
     <div>
-      <FlippingCard />
+      <UseScroll />
     </div>
   );
 };

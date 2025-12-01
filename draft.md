@@ -1544,3 +1544,375 @@ import { AnimatePresence, motion } from "motion";
   )}
 </AnimatePresence>
 ```
+
+# useMotionValue
+
+É um hook do Framer Motion que cria e gerencia um valor animável reativo.
+
+Diferente de um useState, ele não dispara re-renderizações do React a cada mudança.
+
+Ele é pensado para valores que mudam constantemente (como posição, escala, opacidade) e precisam ser animados de forma fluida.
+
+## Características principais
+Reatividade fora do React: o valor pode mudar centenas de vezes por segundo sem causar re-render.
+
+Integração com Motion Components: você pode passar o motionValue diretamente para props (style={{ x }}).
+
+Observável: você pode escutar mudanças com .onChange(callback).
+
+Animável: pode ser usado com animate, spring, tween, etc.
+
+Sincronização com gestos: funciona muito bem com drag, scroll, whileHover, etc.
+
+## Exemplo
+
+```tsx
+import { motion, useMotionValue } from "framer-motion"
+
+export default function MotionValueExample() {
+  const x = useMotionValue(0) // valor inicial
+
+  return (
+    <motion.div
+      drag="x"
+      style={{
+        x, // vincula o motionValue diretamente ao estilo
+        width: 100,
+        height: 100,
+        backgroundColor: "orange",
+      }}
+    />
+  )
+}
+```
+x é um motionValue que começa em 0.
+
+Ao arrastar, o Framer Motion atualiza x em tempo real.
+
+O React não precisa re-renderizar, porque o valor é aplicado direto no estilo.
+
+```tsx
+import { useMotionValue } from "framer-motion"
+import { useEffect } from "react"
+
+const x = useMotionValue(0)
+
+useEffect(() => {
+  const unsubscribe = x.onChange(latest => {
+    console.log("Novo valor de x:", latest)
+  })
+  return unsubscribe
+}, [x])
+```
+Isso é útil para sincronizar animações com outros efeitos (ex.: mudar cor conforme posição).
+
+```tsx
+import { motion, useMotionValue, useTransform } from "framer-motion"
+
+export default function TransformExample() {
+  const x = useMotionValue(0)
+  const opacity = useTransform(x, [-200, 0, 200], [0, 1, 0])
+
+  return (
+    <motion.div
+      drag="x"
+      style={{ x, opacity }}
+      className="w-32 h-32 bg-blue-500"
+    />
+  )
+}
+```
+Arrastar para a esquerda → opacidade vai para 0.
+
+No centro → opacidade = 1.
+
+Arrastar para a direita → opacidade volta para 0.
+
+# useSpring
+
+É um hook React do Framer Motion.
+
+Cria um motion value animável que se move até o valor alvo com física de mola.
+
+Pode receber um número inicial, uma string com unidade (px, %, vh), ou até outro motion value.
+
+Sempre que o valor muda, ele não “teleporta”: ele anima suavemente até o novo valor.
+
+## Exemplo
+```tsx
+import { motion, useSpring } from "framer-motion"
+
+export default function SpringExample() {
+  const x = useSpring(0) // valor inicial
+
+  return (
+    <motion.div
+      drag="x"
+      style={{ x, width: 100, height: 100, backgroundColor: "orange" }}
+    />
+  )
+}
+```
+Aqui, ao arrastar, o quadrado segue o movimento com efeito de mola.
+
+# useTransform
+
+É um hook do Framer Motion que permite mapear um motion value para outro valor.
+
+Funciona como uma espécie de “função de transformação reativa”: sempre que o valor original muda, o derivado muda automaticamente.
+
+Serve para criar relações dinâmicas entre valores (ex.: posição → opacidade, scroll → escala, drag → cor)
+
+## Sintaxe
+```tsx
+const transformed = useTransform(value, inputRange, outputRange)
+```
+
+value → o motion value original (ex.: x, scrollY).
+
+inputRange → intervalo de valores de entrada.
+
+outputRange → intervalo de valores de saída.
+
+Sempre que value mudar, o transformed muda proporcionalmente.
+
+## Exemplo
+```tsx
+import { motion, useMotionValue, useTransform } from "framer-motion"
+
+export default function TransformExample() {
+  const x = useMotionValue(0)
+  const opacity = useTransform(x, [-200, 0, 200], [0, 1, 0])
+
+  return (
+    <motion.div
+      drag="x"
+      style={{ x, opacity }}
+      className="w-32 h-32 bg-blue-500"
+    />
+  )
+}
+```
+Quando arrasta para a esquerda (x = -200), opacidade = 0.
+
+No centro (x = 0), opacidade = 1.
+
+Para a direita (x = 200), opacidade volta a 0.
+
+Resultado: o quadrado aparece e desaparece conforme o arraste.
+
+## Usando funções customizadas
+Além de ranges, você pode passar uma função para transformar o valor:
+
+```tsx
+const rotate = useTransform(x, v => v / 5)
+```
+Aqui, o valor de x é dividido por 5 e usado como rotação.
+
+## Casos de uso comuns
+Scroll animations: mapear scrollY para opacidade, escala ou cor.
+
+Parallax: criar camadas que se movem em velocidades diferentes.
+
+Gestos: transformar drag em efeitos visuais (ex.: arrastar → mudar cor).
+
+Progress bars: mapear valores contínuos para largura ou preenchimento.
+
+Sincronização: conectar múltiplos elementos a um mesmo motion value, mas com transformações diferentes.
+
+## Diferença para useMotionValue
+useMotionValue guarda o valor cru.
+
+useTransform deriva outros valores reativos a partir dele.
+
+Juntos, eles permitem criar cadeias de animações sem re-renderizar o React.
+
+# Scroll triggered animations
+
+Definição: São animações que acontecem em resposta ao scroll do usuário.
+
+Tipos principais:
+
+Scroll-triggered: a animação começa quando o elemento entra na viewport.
+
+Scroll-linked: o valor da animação está diretamente ligado ao progresso do scroll (ex.: parallax, efeitos contínuos).
+
+## Exemplos comuns
+Fade-in: elementos aparecem suavemente quando entram na tela.
+
+Slide-in: conteúdo desliza de baixo ou dos lados ao ser revelado.
+
+Parallax: camadas se movem em velocidades diferentes conforme o scroll.
+
+Pinning: um elemento “fica preso” na tela enquanto o resto continua rolando.
+
+Staggered reveal: itens de uma lista aparecem em sequência conforme entram na viewport.
+
+# Scroll-driven animation
+
+Definição: São animações que usam o scroll como linha do tempo.
+
+Diferente das animações tradicionais (baseadas em tempo), aqui o progresso da animação depende da posição de rolagem.
+
+Exemplos:
+
+Fundo que se move em velocidade diferente (parallax).
+
+Barra de progresso que acompanha a leitura.
+
+Elementos que mudam cor ou forma conforme entram na viewport.
+
+# whileInView
+
+Definição: É uma prop que define o estado de animação de um componente quando ele está visível na viewport.
+
+Funciona junto com initial (estado inicial) e transition (configuração da transição).
+
+É ideal para criar efeitos de revelação ao rolar a página.
+
+## Sintaxe básica
+```tsx
+<motion.div
+  initial={{ opacity: 0, y: 50 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6 }}
+/>
+```
+Aqui, o elemento começa invisível e deslocado (opacity:0, y:50) e, ao entrar na viewport, anima para visível e na posição original.
+
+## Opções adicionais com viewport
+A prop viewport permite controlar como e quando a animação dispara:
+
+once: true → anima apenas na primeira vez que o elemento entra na viewport.
+
+amount → define quanto do elemento precisa estar visível para disparar (ex.: amount: 0.5 = metade visível).
+
+Exemplo:
+
+```tsx
+<motion.div
+  initial={{ opacity: 0 }}
+  whileInView={{ opacity: 1 }}
+  viewport={{ once: true, amount: 0.5 }}
+/>
+```
+
+# Viewport Prop
+
+É uma prop opcional que você passa junto com whileInView.
+
+Define configurações de visibilidade: quando o elemento deve ser considerado “em view” (visível na viewport).
+
+Permite controlar se a animação roda uma vez só ou toda vez que entra/sai da tela, além de ajustar o quanto do elemento precisa estar visível.
+
+# Principais opções
+A viewport aceita um objeto com propriedades:
+
+once: true | false
+
+true → anima apenas na primeira vez que o elemento entra na viewport.
+
+false → anima sempre que entra/sai da viewport.
+
+Padrão: false.
+
+amount: number | "some" | "all"
+
+Define a porcentagem do elemento que precisa estar visível para disparar a animação.
+
+0.5 → 50% do elemento precisa estar visível.
+
+"some" → qualquer parte visível já dispara.
+
+"all" → só dispara quando o elemento inteiro está visível.
+
+Padrão: "some".
+
+## Exemplo prático
+```tsx
+<motion.div
+  initial={{ opacity: 0, y: 50 }}
+  whileInView={{ opacity: 1, y: 0 }}
+  transition={{ duration: 0.6 }}
+  viewport={{ once: true, amount: 0.5 }}
+/>
+```
+Aqui:
+
+O elemento começa invisível e deslocado.
+
+Quando 50% dele entra na viewport, anima para visível.
+
+Como once: true, a animação só acontece uma vez (não repete ao sair/entrar de novo).
+
+# useScroll
+
+É um hook do Framer Motion que fornece motion values reativos baseados na rolagem da página ou de um contêiner específico.
+
+Ele captura o progresso do scroll e expõe valores que podem ser usados em animações.
+
+Ideal para criar scroll-driven animations (parallax, progress bars, revelações).
+
+## O que retorna
+Quando você chama useScroll(), ele retorna um objeto com dois motion values principais:
+
+scrollX → posição horizontal do scroll.
+
+scrollY → posição vertical do scroll.
+
+scrollXProgress → progresso horizontal normalizado (de 0 a 1).
+
+scrollYProgress → progresso vertical normalizado (de 0 a 1).
+
+Esses valores são motion values, ou seja, podem ser passados direto em style ou transformados com useTransform.
+
+## O que retorna
+Quando você chama useScroll(), ele retorna um objeto com dois motion values principais:
+
+scrollX → posição horizontal do scroll.
+
+scrollY → posição vertical do scroll.
+
+scrollXProgress → progresso horizontal normalizado (de 0 a 1).
+
+scrollYProgress → progresso vertical normalizado (de 0 a 1).
+
+Esses valores são motion values, ou seja, podem ser passados direto em style ou transformados com useTransform.
+
+## Exemplos
+
+Barra de progresso
+```tsx
+import { motion, useScroll } from "framer-motion"
+
+export default function ScrollProgress() {
+  const { scrollYProgress } = useScroll()
+
+  return (
+    <motion.div
+      style={{
+        scaleX: scrollYProgress, // cresce conforme o scroll
+        transformOrigin: "0%",
+        height: 5,
+        background: "blue",
+      }}
+    />
+  )
+}
+```
+Aqui, a barra cresce horizontalmente conforme o usuário rola a página.
+
+Usando com contêiner específico
+Você pode observar o scroll de um elemento em vez da página inteira:
+```tsx
+const ref = useRef(null)
+const { scrollYProgress } = useScroll({ container: ref })
+
+return (
+  <div ref={ref} style={{ overflowY: "scroll", height: 300 }}>
+    <motion.div style={{ opacity: scrollYProgress }}>
+      Conteúdo que muda conforme o scroll do contêiner
+    </motion.div>
+  </div>
+)
+```
