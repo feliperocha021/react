@@ -1916,3 +1916,199 @@ return (
   </div>
 )
 ```
+
+# Zustand
+Origem: Criado pela equipe pmndrs (mesma comunidade de React Three Fiber).
+
+Definição: Um gerenciador de estado “bearbones” (essencial, sem excesso de código).
+
+Objetivo: Resolver problemas comuns de gerenciamento de estado em React, como:
+
+“Zombie child problem” (componentes renderizando com estado desatualizado).
+
+Concurrency do React (concorrência de renderizações).
+
+Perda de contexto em renderizadores mistos.
+
+## Principais características
+API baseada em hooks: O store é criado como um hook (useStore).
+
+Sem boilerplate: Não exige actions, reducers ou dispatch como no Redux.
+
+Performance: Atualiza apenas os componentes que realmente usam o estado.
+
+Flexibilidade: Suporta qualquer tipo de dado (primitivos, objetos, funções).
+
+Escalabilidade: Funciona bem em projetos pequenos e grandes.
+
+Persistência: Pode salvar estado em localStorage ou outros storages.
+
+Middlewares: Extensível com middlewares para logging, devtools, persistência etc.
+
+## Onde o estado do Zustand fica
+O Zustand cria uma store JavaScript em memória, fora da árvore de componentes do React.
+
+Essa store é basicamente um objeto mantido internamente pela função create().
+
+Quando você chama useStore, o hook conecta o componente ao pedaço do estado que você pediu.
+
+O estado não fica dentro de um Context.Provider nem dentro de um componente — ele vive numa instância global de store que o React acessa via hooks.
+
+## Exemplo
+```tsx
+import create from 'zustand'
+
+// Criando o store
+const useStore = create(set => ({
+  count: 0,
+  increase: () => set(state => ({ count: state.count + 1 })),
+  decrease: () => set(state => ({ count: state.count - 1 }))
+}))
+
+// Usando no componente
+function Counter() {
+  const { count, increase, decrease } = useStore()
+  return (
+    <div>
+      <p>{count}</p>
+      <button onClick={increase}>+</button>
+      <button onClick={decrease}>-</button>
+    </div>
+  )
+}
+```
+Aqui o useStore é o hook que expõe o estado e as funções de atualização.
+
+## Pontos de atenção
+Menos estrutura: Por ser minimalista, pode exigir disciplina em projetos grandes.
+
+Comunidade menor que Redux: Embora esteja crescendo rápido, ainda não tem tantos recursos e tutoriais quanto Redux.
+
+DevTools: Precisa de middleware para integrar com Redux DevTools.
+
+# Redux
+Biblioteca JavaScript para gerenciamento de estado global.
+
+Criada por Dan Abramov e Andrew Clark em 2015.
+
+Baseada nos princípios da arquitetura Flux e no conceito de estado imutável.
+
+O objetivo é tornar o comportamento da aplicação previsível, fácil de testar e debugar.
+
+## Princípios fundamentais
+
+### Single Source of Truth
+Todo o estado da aplicação é mantido em um único objeto chamado store.
+
+### State é somente leitura
+O estado nunca é alterado diretamente; apenas através de actions.
+
+### Mudanças via funções puras
+As mudanças de estado são feitas por reducers, que são funções puras que recebem o estado atual e uma action, retornando um novo estado.
+
+## Componentes principais
+Store: Contém o estado global e métodos como getState(), dispatch(), subscribe().
+
+Actions: Objetos simples que descrevem o que aconteceu (ex.: { type: "INCREMENT" }).
+
+Reducers: Funções puras que recebem o estado e a action e retornam o novo estado.
+
+Dispatch: Método usado para enviar actions para a store.
+
+Middleware: Extensões que interceptam actions (ex.: Redux Thunk para async).
+
+## Exemplo
+```tsx
+// redux-puro.js
+import { createStore } from "redux";
+
+// 1. Definição de actions
+const INCREMENT = "INCREMENT";
+const DECREMENT = "DECREMENT";
+
+// 2. Action creators
+export const increment = () => ({ type: INCREMENT });
+export const decrement = () => ({ type: DECREMENT });
+
+// 3. Reducer
+function counterReducer(state = { value: 0 }, action) {
+  switch (action.type) {
+    case INCREMENT:
+      return { value: state.value + 1 };
+    case DECREMENT:
+      return { value: state.value - 1 };
+    default:
+      return state;
+  }
+}
+
+// 4. Store
+const store = createStore(counterReducer);
+
+export default store;
+
+```
+Note como é necessário criar manualmente actions, reducers e configurar a store.
+
+# Redux Toolkit
+Oficial: Criado e mantido pela equipe do Redux.
+
+Opinionado: Fornece uma forma padrão e recomendada de estruturar Redux.
+
+“Batteries-included”: Já vem com utilitários prontos para os casos mais comuns.
+
+Objetivo: Reduzir a verbosidade e o “boilerplate” do Redux tradicional.
+
+## Principais recursos
+configureStore: Cria a store já configurada com middlewares úteis (como Redux Thunk).
+
+createSlice: Permite definir reducers e actions juntos em um “slice” de estado.
+
+createAsyncThunk: Simplifica chamadas assíncronas (ex.: requisições HTTP).
+
+Imutabilidade automática: Internamente usa Immer, permitindo escrever lógica como se fosse mutável, mas garantindo estado imutável.
+
+Integração com React-Redux: Funciona perfeitamente com hooks (useSelector, useDispatch).
+
+Inclui addons populares: Redux Thunk (para async) e Reselect (para selectors) já estão prontos.
+
+## Exemplo
+```tsx
+// redux-toolkit.js
+import { configureStore, createSlice } from "@reduxjs/toolkit";
+
+// 1. Slice (actions + reducer juntos)
+const counterSlice = createSlice({
+  name: "counter",
+  initialState: { value: 0 },
+  reducers: {
+    increment: (state) => { state.value += 1 },
+    decrement: (state) => { state.value -= 1 },
+  },
+});
+
+// 2. Store
+const store = configureStore({
+  reducer: { counter: counterSlice.reducer },
+});
+
+// 3. Exporta actions automaticamente
+export const { increment, decrement } = counterSlice.actions;
+export default store;
+```
+
+## Casos de uso principais do Redux Toolkit
+### Gerenciamento de estado global em apps grandes
+Quando vários componentes precisam acessar e modificar o mesmo estado.
+
+Exemplo: carrinho de compras em um e-commerce, onde diferentes partes da aplicação (header, página de checkout, resumo de pedido) precisam do mesmo estado.
+
+### Lógica assíncrona complexa
+RTK inclui createAsyncThunk, que simplifica chamadas a APIs e tratamento de estados de requisição (loading, success, error).
+
+Exemplo: buscar dados de usuários, produtos ou posts de uma API e armazenar no estado global.
+
+### Aplicações com múltiplos domínios de estado
+RTK organiza o estado em “slices”, cada um responsável por uma parte da aplicação.
+
+Exemplo: userSlice, productsSlice, cartSlice.

@@ -1,10 +1,11 @@
 import './App.css'
-import UseScroll from './components/FrameMotion/UseScroll';
+import DeleteProduct from './components/ReduxToolkit/ProductApp/DeleteProduct';
 
 const App = () => {
+
   return (
     <div>
-      <UseScroll />
+      <DeleteProduct productId={4}/>
     </div>
   );
 };
