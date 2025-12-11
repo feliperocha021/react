@@ -2112,3 +2112,1231 @@ Exemplo: buscar dados de usuários, produtos ou posts de uma API e armazenar no 
 RTK organiza o estado em “slices”, cada um responsável por uma parte da aplicação.
 
 Exemplo: userSlice, productsSlice, cartSlice.
+
+# Design Patterns
+
+Definição: São “receitas” ou “blueprints” que descrevem como resolver problemas comuns de design em software.
+
+Origem: Popularizados pelo livro Design Patterns: Elements of Reusable Object-Oriented Software (1994), escrito pelo famoso Gang of Four (GoF).
+
+Objetivo: Melhorar a comunicação entre desenvolvedores, evitar reinventar a roda e garantir boas práticas.
+
+Características principais:
+
+Reusabilidade: podem ser aplicados em diferentes projetos.
+
+Padronização: criam uma linguagem comum entre equipes.
+
+Eficiência: aceleram o desenvolvimento ao oferecer soluções já validadas.
+
+## Categorias principais de Design Patterns
+
+### Creational
+- Problema que resolve: Como criar objetos sem acoplamento excessivo
+- Exemplos: Singleton, Factory Method, Abstract Factory, Builder, Prototype
+
+### Structural
+- Problema que resolve: Como organizar classes e objetos para formar estruturas flexíveis
+- Exemplos: Adapter, Composite, Proxy, Decorator, Facade, Bridge
+
+### Behavioral
+- Problema que resolve: Como gerenciar comunicação e responsabilidades entre objetos
+- Exemplos: Adapter, Composite, Proxy, Decorator, Facade, Bridge
+
+## Exemplos:
+Singleton: garante que uma classe tenha apenas uma instância
+```ts
+class Database {
+  private static instance: Database;
+
+  private constructor() {
+    console.log("Conectando ao banco...");
+  }
+
+  static getInstance() {
+    if (!Database.instance) {
+      Database.instance = new Database();
+    }
+    return Database.instance;
+  }
+}
+
+// Uso
+const db1 = Database.getInstance();
+const db2 = Database.getInstance();
+
+console.log(db1 === db2); // true ✅ mesma instância
+```
+
+Factory Method: cria objetos sem expor a lógica de criação
+```ts
+interface Button {
+  render(): void;
+}
+
+class WindowsButton implements Button {
+  render() {
+    console.log("Renderizando botão estilo Windows");
+  }
+}
+
+class MacButton implements Button {
+  render() {
+    console.log("Renderizando botão estilo Mac");
+  }
+}
+
+class ButtonFactory {
+  static createButton(type: string): Button {
+    if (type === "windows") return new WindowsButton();
+    if (type === "mac") return new MacButton();
+    throw new Error("Tipo de botão inválido");
+  }
+}
+
+// Uso
+const btn1 = ButtonFactory.createButton("windows");
+btn1.render(); // Renderizando botão estilo Windows
+
+const btn2 = ButtonFactory.createButton("mac");
+btn2.render(); // Renderizando botão estilo Mac
+```
+
+Observer: notifica automaticamente múltiplos objetos quando o estado de um objeto muda (ex.: sistema de eventos).
+```ts
+interface Observer {
+  update(message: string): void;
+}
+
+class User implements Observer {
+  constructor(private name: string) {}
+  update(message: string) {
+    console.log(`${this.name} recebeu: ${message}`);
+  }
+}
+
+class Newsletter {
+  private observers: Observer[] = [];
+
+  subscribe(observer: Observer) {
+    this.observers.push(observer);
+  }
+
+  unsubscribe(observer: Observer) {
+    this.observers = this.observers.filter(o => o !== observer);
+  }
+
+  notify(message: string) {
+    this.observers.forEach(o => o.update(message));
+  }
+}
+
+// Uso
+const newsletter = new Newsletter();
+const user1 = new User("João");
+const user2 = new User("Maria");
+
+newsletter.subscribe(user1);
+newsletter.subscribe(user2);
+
+newsletter.notify("Nova edição disponível!");
+// Jpão recebeu: Nova edição disponível!
+// Maria recebeu: Nova edição disponível!
+```
+
+Decorator: adiciona funcionalidades dinamicamente sem alterar a classe original (ex.: adicionar log a um serviço).
+
+# React Design Patterns
+
+São padrões de projeto aplicados ao React, adaptados ao contexto de componentes, hooks e gerenciamento de estado.
+
+Não são frameworks nem bibliotecas, mas formas de estruturar código para evitar duplicação e facilitar manutenção.
+
+Exemplos incluem: Container-Presenter, Higher-Order Components, Render Props, Controlled Components, Compound Components, entre outros.
+
+## Principais padrões em React
+
+### Container-Presenter
+Separar lógica de negócios da UI
+Exemplo: Um componente ProductListContainer busca dados e passa para ProductList que só renderiza.
+
+### Controlled Components
+Inputs controlados pelo estado React
+Exemplo: input value={state} onChange={setState} />
+
+### Compound Components
+Criar componentes que funcionam juntos
+Exemplo: 
+```tsx
+function Modal({ children }) {
+  return <div className="modal">{children}</div>;
+}
+
+Modal.Header = ({ children }) => <h2>{children}</h2>;
+Modal.Body = ({ children }) => <p>{children}</p>;
+Modal.Footer = ({ children }) => <div>{children}</div>;
+
+// Uso
+<Modal>
+  <Modal.Header>Título</Modal.Header>
+  <Modal.Body>Conteúdo</Modal.Body>
+  <Modal.Footer>Botões</Modal.Footer>
+</Modal>
+```
+
+### Render Props
+Compartilhar lógica entre componentes
+Exemplo: <DataProvider render={(data) => List data={data} />} />
+
+### Higher-Order Components (HOC)
+Reutilizar lógica envolvendo componentes
+Exemplo: withAuth(UserProfile) adiciona autenticação ao componente.
+
+### Hooks Customizados
+Extrair lógica reutilizável
+Exemplo: useFetch(url) para encapsular requisições.
+
+# Layout Component
+Definição: Componente React usado para definir a estrutura da página (menus, cabeçalhos, rodapés, áreas de conteúdo).
+
+Objetivo: Garantir consistência visual e reutilização da mesma estrutura em diferentes partes da aplicação.
+
+Separação de responsabilidades:
+
+Layout → arranjo e estilo.
+
+Conteúdo → lógica e dados.
+
+Benefício: Facilita manutenção, melhora legibilidade e evita duplicação de código.
+
+## Exemplo
+
+Split Screen Layout:
+```tsx
+const SplitScreen = ({ left, right }) => (
+  <div style={{ display: "flex" }}>
+    <div style={{ flex: 1 }}>{left}</div>
+    <div style={{ flex: 1 }}>{right}</div>
+  </div>
+);
+
+// Uso
+<SplitScreen
+  left={<UserProfile />}
+  right={<UserSettings />}
+/>
+```
+
+Grid Layout
+```tsx
+const GridLayout = ({ children }) => (
+  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr" }}>
+    {children}
+  </div>
+);
+
+// Uso
+<GridLayout>
+  <Card />
+  <Card />
+</GridLayout>
+```
+
+# Containers Components
+
+Definição: São componentes que se preocupam com o que mostrar (dados, lógica, estado), não com como mostrar.
+
+Função principal:
+
+Buscar dados (via API, Redux, Context).
+
+Gerenciar estado e lógica de negócio.
+
+Passar dados e callbacks para componentes de apresentação.
+
+Complemento: Trabalham em conjunto com Presentational Components, que cuidam apenas da renderização visual.
+
+## Exemplo
+
+Presentational Component
+```tsx
+// UserList.tsx
+interface UserListProps {
+  users: { id: number; name: string }[];
+}
+
+const UserList = ({ users }: UserListProps) => (
+  <ul>
+    {users.map(user => <li key={user.id}>{user.name}</li>)}
+  </ul>
+);
+
+export default UserList;
+```
+
+Container Componente
+```tsx
+// UserListContainer.tsx
+import { useEffect, useState } from "react";
+import UserList from "./UserList";
+
+const UserListContainer = () => {
+  const [users, setUsers] = useState<{ id: number; name: string }[]>([]);
+
+  useEffect(() => {
+    fetch("/api/users")
+      .then(res => res.json())
+      .then(setUsers);
+  }, []);
+
+  return <UserList users={users} />;
+};
+
+export default UserListContainer;
+```
+Aqui, UserListContainer cuida da lógica de busca de dados, enquanto UserList só renderiza.
+
+## Evolução com React moderno
+Com Hooks e Context API, muitas vezes não é necessário criar um container separado; você pode usar custom hooks para encapsular lógica.
+
+Exemplo: useUsers() pode substituir o UserListContainer, deixando o componente mais enxuto.
+
+Ainda assim, o padrão continua útil em projetos grandes, especialmente quando combinado com Redux ou GraphQL.
+
+# Controlled & Uncontrolled Components
+
+## Controlled
+O valor do input é armazenado no estado do React (useState ou this.state).
+
+Cada mudança dispara um evento (onChange) que atualiza o estado.
+
+O componente renderiza novamente com o novo valor.
+```tsx
+const [name, setName] = useState("");
+
+return (
+  <input
+    type="text"
+    value={name}
+    onChange={(e) => setName(e.target.value)}
+  />
+);
+```
+Aqui o React controla o valor do campo.
+
+## Uncontrolled
+O valor do input é armazenado pelo próprio DOM.
+
+Você acessa o valor usando refs (useRef) ou diretamente via document.querySelector.
+
+Não há sincronização automática com o estado do React.
+
+```tsx
+const inputRef = useRef<HTMLInputElement>(null);
+
+const handleSubmit = () => {
+  alert(inputRef.current?.value);
+};
+
+return (
+  <div>
+    <input type="text" ref={inputRef} />
+    <button onClick={handleSubmit}>Enviar</button>
+  </div>
+);
+```
+Aqui o React não controla o valor, apenas lê quando necessário.
+
+## Vantagens e Desvantagens
+### Controlled
+✅ Fácil validar e manipular dados em tempo real.
+
+✅ Estado centralizado, previsível.
+
+❌ Mais re-renderizações, pode impactar performance em inputs grandes.
+
+### Uncontrolled
+✅ Mais simples e rápido de implementar.
+
+✅ Menos re-renderizações.
+
+❌ Difícil validar e sincronizar com outros estados.
+
+# HOC
+Definição: Um HOC é uma função que recebe um componente como argumento e retorna outro componente.
+
+Analogia: Pense nele como uma “capa” que você coloca em um componente para dar poderes extras sem alterar o componente original.
+
+Não é parte da API oficial do React, mas um padrão que emerge da natureza composicional da biblioteca.
+
+## Estrutura Básica
+```tsx
+function withExtraProps(WrappedComponent) {
+  return function EnhancedComponent(props) {
+    return <WrappedComponent {...props} extraProp="valor" />;
+  };
+}
+```
+
+## Exemplo
+```tsx
+function withAuth(WrappedComponent) {
+  return function AuthComponent(props) {
+    const isLoggedIn = Boolean(localStorage.getItem("token"));
+    return isLoggedIn ? <WrappedComponent {...props} /> : <p>Login necessário</p>;
+  };
+}
+```
+O HOC adiciona lógica de autenticação sem modificar o componente original. 
+
+# Factory
+É um padrão de projeto criacional: fornece uma interface para criar objetos sem expor a lógica interna.
+
+Em JavaScript/React, geralmente se traduz em Factory Functions — funções que retornam novos objetos ou componentes.
+
+Diferente de class + new, uma factory não precisa do new e pode encapsular lógica complexa de criação.
+
+Encapsula lógica de instanciamento
+
+## Exemplo
+
+1. Factory Function para objetos
+```ts
+function createUser(name: string, age: number) {
+  return { name, age, isAdult: age >= 18 };
+}
+
+const user = createUser("Felipe", 25);
+```
+Aqui a factory encapsula a lógica de determinar se o usuário é adulto.
+
+2. Factory para componentes
+```tsx
+function createButton(style: string) {
+  return function Button({ label }: { label: string }) {
+    return <button className={style}>{label}</button>;
+  };
+}
+
+const PrimaryButton = createButton("bg-blue-500 text-white");
+const DangerButton = createButton("bg-red-500 text-white");
+```
+Uma única factory gera diferentes tipos de botão sem duplicar código.
+
+3. Factory com lógica condicional
+```tsx
+function componentFactory(type: "modal" | "sidebar") {
+  if (type === "modal") {
+    return () => <div className="fixed inset-0 bg-black/50">Modal</div>;
+  }
+  return () => <div className="fixed left-0 top-0 w-64 bg-gray-200">Sidebar</div>;
+}
+
+const Modal = componentFactory("modal");
+const Sidebar = componentFactory("sidebar");
+```
+A factory decide qual componente criar com base em parâmetros.
+
+# Compound Component
+
+É um design pattern em React onde um componente pai gerencia o estado e a lógica.
+
+Os componentes filhos consomem esse estado via Context API ou props implícitas.
+
+Permite que o usuário componha a UI como se fosse montar peças de Lego.
+
+## Características principais
+Composição declarativa: o usuário escreve <Modal><Modal.Header /><Modal.Body /><Modal.Footer /></Modal>.
+
+Estado centralizado: o pai controla o estado e os filhos acessam sem precisar de prop drilling.
+
+Flexibilidade: o desenvolvedor escolhe quais subcomponentes usar e em qual ordem.
+
+Reutilização: evita duplicação de lógica entre componentes relacionados.
+
+## Exemplo:
+```tsx
+// Componente pai
+const Accordion = ({ children }) => {
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
+  return (
+    <AccordionContext.Provider value={{ openIndex, setOpenIndex }}>
+      <div>{children}</div>
+    </AccordionContext.Provider>
+  );
+};
+
+// Subcomponentes
+const AccordionItem = ({ index, children }) => {
+  const { openIndex, setOpenIndex } = useContext(AccordionContext);
+  const isOpen = openIndex === index;
+  return (
+    <div>
+      <button onClick={() => setOpenIndex(isOpen ? null : index)}>
+        Toggle {index}
+      </button>
+      {isOpen && <div>{children}</div>}
+    </div>
+  );
+};
+
+// Uso
+<Accordion>
+  <AccordionItem index={0}>Conteúdo 1</AccordionItem>
+  <AccordionItem index={1}>Conteúdo 2</AccordionItem>
+</Accordion>
+```
+
+# Slots
+Definição: Slots são “espaços reservados” dentro de um componente onde você pode injetar conteúdo externo.
+
+Origem: O conceito vem de Web Components e do Vue.js, que têm suporte nativo a named slots.
+
+Em React: Não existe suporte oficial a slots nomeados, mas podemos implementar o padrão usando children, props, ou React.Children para filtrar subcomponentes.
+
+## Características principais
+Default slot: Em React, o children é o slot padrão. Tudo que você coloca entre <Componente>...</Componente> é passado como children.
+
+Named slots: Você pode criar “slots nomeados” filtrando os filhos ou passando props específicas.
+
+Flexibilidade: Permite que o usuário componha a UI declarativamente, sem precisar passar dezenas de props.
+
+Organização: Facilita a criação de componentes complexos (cards, modais, layouts) sem inflar a API.
+
+## Exemplos 
+
+1. Slot padrão (children)
+```tsx
+const Card = ({ children }: { children: React.ReactNode }) => (
+  <div className="border p-4">{children}</div>
+);
+
+<Card>
+  <p>Esse conteúdo vai para o slot padrão</p>
+</Card>
+```
+
+2. Named slots com props
+```tsx
+const Card = ({ header, footer, children }: {
+  header?: React.ReactNode;
+  footer?: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <div className="border p-4">
+    <div>{header}</div>
+    <div>{children}</div>
+    <div>{footer}</div>
+  </div>
+);
+
+<Card header={<h1>Título</h1>} footer={<p>Rodapé</p>}>
+  <p>Corpo do card</p>
+</Card>
+```
+
+3. Named slots com filtragem de children
+```tsx
+const Card = ({ children }: { children: React.ReactNode }) => {
+  const arrayChildren = React.Children.toArray(children);
+  const header = arrayChildren.find(child => (child as any).type === CardHeader);
+  const body = arrayChildren.find(child => (child as any).type === CardBody);
+  const footer = arrayChildren.find(child => (child as any).type === CardFooter);
+
+  return (
+    <div className="border p-4">
+      {header}
+      {body}
+      {footer}
+    </div>
+  );
+};
+
+const CardHeader = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
+const CardBody = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
+const CardFooter = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
+
+<Card>
+  <CardHeader>Título</CardHeader>
+  <CardBody>Corpo</CardBody>
+  <CardFooter>Rodapé</CardFooter>
+</Card>
+```
+
+# Render Props
+Definição: Render Props é um padrão em React onde um componente recebe uma função como prop, e essa função retorna JSX.
+
+Essa função é chamada dentro do componente para decidir o que renderizar, permitindo compartilhar lógica entre diferentes componentes.
+
+O nome vem do fato de que você passa uma prop que “renderiza” algo.
+
+## Características principais
+Compartilhamento de lógica: encapsula lógica complexa em um componente e expõe apenas o resultado via função.
+
+Flexibilidade: quem usa o componente decide como renderizar o conteúdo.
+
+Evita duplicação: você escreve a lógica uma vez e reaproveita em vários lugares.
+
+Mais declarativo: em vez de passar dados prontos, você passa uma função que decide como usar os dados.
+
+# Exemplos
+
+1. Componente com render prop
+```tsx
+type MouseProps = {
+  render: (pos: { x: number; y: number }) => React.ReactNode;
+};
+
+const Mouse = ({ render }: MouseProps) => {
+  const [pos, setPos] = React.useState({ x: 0, y: 0 });
+
+  return (
+    <div
+      style={{ height: "200px", border: "1px solid black" }}
+      onMouseMove={e => setPos({ x: e.clientX, y: e.clientY })}
+    >
+      {render(pos)}
+    </div>
+  );
+};
+```
+2. Uso
+```tsx
+<Mouse render={({ x, y }) => <p>Mouse está em ({x}, {y})</p>} />
+```
+Aqui o Mouse controla o estado da posição, mas quem usa decide como renderizar.
+
+# TanStack Query (antigo React Query)
+é uma biblioteca moderna para gerenciamento de estado assíncrono e busca de dados em aplicações JavaScript/TypeScript. Ela resolve problemas comuns de fetching, cache, sincronização e atualização de dados vindos de APIs, sem depender de “global state” manual.
+
+O QueryClient é o gerenciador central de cache e estado do TanStack Query. Ele controla todas as queries (useQuery) e mutations (useMutation) da sua aplicação.
+
+## Principais recursos
+Cache automático com estratégias como stale-while-revalidate.
+
+Refetch automático em eventos como foco da janela, reconexão de rede ou polling.
+
+Queries paralelas e dependentes (executa várias requisições ao mesmo tempo ou em ordem).
+
+Mutations com suporte a optimistic updates e refetch reativo.
+
+Paginação e infinite scroll com recuperação de posição.
+
+Cancelamento de requisições via AbortController.
+
+Suporte a React Suspense e fetch-as-you-render.
+
+Prefetching para carregar dados antes de navegar.
+
+Devtools dedicadas para inspecionar queries e cache.
+
+## Exemplo
+```tsx
+import { useQuery } from "@tanstack/react-query";
+
+function Users() {
+  const { data, isLoading, error } = useQuery({
+    queryKey: ["users"],
+    queryFn: () => fetch("https://jsonplaceholder.typicode.com/users")
+                    .then(res => res.json()),
+  });
+
+  if (isLoading) return <p>Carregando...</p>;
+  if (error) return <p>Erro: {(error as Error).message}</p>;
+
+  return (
+    <ul>
+      {data.map((user: any) => (
+        <li key={user.id}>{user.name}</li>
+      ))}
+    </ul>
+  );
+}
+```
+Aqui o TanStack Query cuida de:
+
+Estado de loading e erro.
+
+Cache dos dados.
+
+Revalidação automática se a aba voltar ao foco.
+
+## staleTime
+
+É o tempo em milissegundos durante o qual os dados de uma query são considerados “frescos”.
+
+Enquanto os dados estão frescos, o TanStack Query não dispara refetch automático (mesmo se a aba ganhar foco ou houver reconexão de rede).
+
+Quando o tempo expira, os dados passam a ser considerados “stale” (obsoletos), e aí o TanStack Query pode refazer a requisição em segundo plano.
+
+### Exemplo
+```tsx
+const { data } = useQuery({
+  queryKey: ["users"],
+  queryFn: fetchUsers,
+  staleTime: 1000 * 60, // 1 minuto
+});
+```
+
+## refetchInterval
+É um valor em milissegundos que define de quanto em quanto tempo o TanStack Query deve refazer a requisição da query.
+
+Funciona como um polling: a query é refetchada continuamente, sem depender de foco da aba ou interação do usuário.
+
+Útil para dados que mudam com frequência (ex.: preços de ações, notificações, métricas em tempo real).
+
+O refetchInterval só roda enquanto o componente está montado.
+Se você quiser que ele pare quando a aba não está visível, pode usar: refetchIntervalInBackground: false
+Se quiser que continue mesmo em background: refetchIntervalInBackground: true
+
+### Exemplo
+```tsx
+const { data, isFetching } = useQuery({
+  queryKey: ["randomNumber"],
+  queryFn: () => Promise.resolve(Math.random()),
+  refetchInterval: 3000, // refaz a cada 3 segundos
+});
+```
+
+## useQueries
+
+É um hook que permite executar múltiplas queries em paralelo dentro de um mesmo componente.
+
+Diferente do useQuery, que lida com uma única query, o useQueries recebe um array de configurações e retorna um array de resultados.
+
+Útil quando você precisa buscar vários recursos ao mesmo tempo e não quer criar vários useQuery separados.
+
+### Exemplo
+```tsx
+tsx
+import { useQueries } from "@tanstack/react-query";
+
+const fetchTodo = async (id: number) => {
+  const res = await fetch(`https://jsonplaceholder.typicode.com/todos/${id}`);
+  if (!res.ok) throw new Error("Network response was not ok");
+  return res.json();
+};
+
+const Todos = () => {
+  const results = useQueries({
+    queries: [1, 2, 3].map((id) => ({
+      queryKey: ["todo", id],
+      queryFn: () => fetchTodo(id),
+    })),
+  });
+
+  return (
+    <div>
+      {results.map((result, i) => (
+        <div key={i}>
+          {result.isLoading && <p>Loading...</p>}
+          {result.error && <p>Error: {result.error.message}</p>}
+          {result.data && <pre>{JSON.stringify(result.data, null, 2)}</pre>}
+        </div>
+      ))}
+    </div>
+  );
+};
+```
+Aqui:
+
+O useQueries dispara 3 requisições em paralelo (todo/1, todo/2, todo/3).
+
+O retorno é um array de objetos, cada um com data, isLoading, error, etc.
+
+## useMutation
+Enquanto o useQuery serve para buscar dados (server state read), o useMutation é usado para alterar dados (server state write).
+
+Ele lida com operações como POST, PUT, PATCH, DELETE — qualquer ação que modifica algo no servidor.
+
+Diferente das queries, mutations não têm cache automático associado a uma queryKey. Elas são disparadas manualmente.
+
+### Exemplo
+```tsx
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
+const addTodo = async (newTodo) => {
+  const res = await fetch("/api/todos", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(newTodo),
+  });
+  if (!res.ok) throw new Error("Erro ao adicionar todo");
+  return res.json();
+};
+
+const TodoForm = () => {
+  const queryClient = useQueryClient();
+
+  const mutation = useMutation({
+    mutationFn: addTodo,
+    onSuccess: () => {
+      // invalida cache para refazer a query
+      queryClient.invalidateQueries({ queryKey: ["todos"] });
+    },
+  });
+
+  return (
+    <div>
+      <button
+        onClick={() =>
+          mutation.mutate({ title: "Novo Todo", completed: false })
+        }
+      >
+        Adicionar Todo
+      </button>
+
+      {mutation.isPending && <p>Enviando...</p>}
+      {mutation.isError && <p>Erro: {mutation.error.message}</p>}
+      {mutation.isSuccess && <p>Todo adicionado com sucesso!</p>}
+    </div>
+  );
+};
+```
+
+# Unit Testing 
+Definição: Testar unidades pequenas do código (funções, hooks, componentes) de forma isolada.
+
+Objetivo: Validar se cada unidade retorna o resultado esperado dado um conjunto de entradas.
+
+Ferramentas comuns:
+
+Jest → framework de testes mais usado em React.
+
+React Testing Library (RTL) → foca em testar o comportamento do usuário, não detalhes de implementação.
+
+Enzyme (menos usado hoje) → permitia testar a árvore de componentes, mas perdeu espaço para RTL.
+
+## Estrutura de um teste 
+Setup: preparar o componente ou função.
+
+Execution: executar a ação (renderizar, clicar, chamar função).
+
+Assertion: verificar se o resultado corresponde ao esperado.
+
+### Exemplo simples:
+
+```tsx
+import { render, screen } from "@testing-library/react";
+import Button from "./Button";
+
+test("renderiza o texto corretamente", () => {
+  render(<Button label="Clique aqui" />);
+  expect(screen.getByText("Clique aqui")).toBeInTheDocument();
+});
+```
+
+## Vitest e **Jest:** mesma sintaxe
+
+Tanto Vitest quanto Jest seguem o mesmo estilo de escrita de testes inspirado em Jasmine/Mocha.
+
+Isso significa que você usa as mesmas funções: describe, it/test, expect.
+
+A diferença está apenas em como você importa essas funções e na configuração do ambiente.
+
+Em termos de sintaxe, você pode praticamente copiar um teste de Jest e rodar em Vitest sem mudar nada.
+
+### Exemplo
+Componente
+```tsx
+// Button.tsx
+import React from "react";
+
+export const Button = ({ label }: { label: string }) => {
+  return <button>{label}</button>;
+};
+```
+Teste com Jest
+```tsx
+// Button.test.tsx
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom"; // adiciona matchers extras
+import { Button } from "./Button";
+
+test("renderiza o texto corretamente", () => {
+  render(<Button label="Clique aqui" />);
+  expect(screen.getByText("Clique aqui")).toBeInTheDocument();
+});
+```
+No Jest, test, describe e expect já estão disponíveis globalmente.
+
+Você não precisa importar nada além do jest-dom para os matchers extras.
+
+🔹 Teste com Vitest
+```tsx
+// Button.test.tsx
+import { render, screen } from "@testing-library/react";
+import "@testing-library/jest-dom"; // também funciona com Vitest
+import { describe, it, expect } from "vitest"; // precisa importar
+import { Button } from "./Button";
+
+describe("Button component", () => {
+  it("renderiza o texto corretamente", () => {
+    render(<Button label="Clique aqui" />);
+    expect(screen.getByText("Clique aqui")).toBeInTheDocument();
+  });
+});
+```
+No Vitest, você normalmente importa describe, it, expect.
+
+Se quiser evitar isso, pode habilitar globals: true no vite.config.ts.
+
+Fora isso, a sintaxe é idêntica ao Jest.
+
+### Diferenças internas entre Jest e Vitest
+1. Integração com bundlers
+**Jest:**
+
+Usa seu próprio sistema de execução e transpile (via Babel ou ts-jest).
+
+Não depende de bundlers como Vite ou Webpack.
+
+Isso o torna mais “universal”, mas também mais pesado.
+
+**Vitest:**
+
+É construído em cima do Vite.
+
+Aproveita o mesmo pipeline de build, plugins e configuração.
+
+Isso o torna muito mais rápido em projetos que já usam Vite.
+
+2. Velocidade e performance
+**Jest:**
+
+Cria um ambiente isolado para cada teste.
+
+Mais lento em projetos grandes, mas robusto.
+
+**Vitest:**
+
+Usa ESM (ECMAScript Modules) e o servidor de desenvolvimento do Vite.
+
+Executa testes quase tão rápido quanto rodar a aplicação.
+
+Melhor aproveitamento de cache e hot-reload.
+
+3. Ambiente de execução
+**Jest:**
+
+Simula o DOM com jsdom por padrão.
+
+Tem suporte nativo a mocks, timers e snapshots.
+
+**Vitest:**
+
+Também usa jsdom quando configurado.
+
+Suporte a mocks e timers, mas snapshots ainda são menos maduros que no Jest.
+
+Se integra melhor com TypeScript e ESM.
+
+## A.A.A. pattern
+
+### Arrange (Preparar)
+
+Configura o cenário do teste.
+
+Cria variáveis, inicializa objetos, renderiza componentes, define mocks.
+
+### Act (Agir)
+
+Executa a ação que você quer testar.
+
+Exemplo: clicar em um botão, chamar uma função, enviar um formulário.
+
+### Assert (Verificar)
+
+Faz as verificações (assertions).
+
+Confirma se o resultado esperado realmente aconteceu.
+
+### Exemplo:
+```tsx
+import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+import Button from "./Button";
+
+describe("Button component", () => {
+  it("dispara ação ao clicar", () => {
+    // Arrange
+    const handleClick = vi.fn();
+    render(<Button label="Clique aqui" onClick={handleClick} />);
+
+    // Act
+    fireEvent.click(screen.getByText("Clique aqui"));
+
+    // Assert
+    expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+});
+```
+
+## TDD
+TDD significa Test-Driven Development (Desenvolvimento Orientado a Testes). É uma prática de desenvolvimento de software onde você escreve os testes antes do código.
+
+### Como funciona o ciclo do TDD
+O processo segue o famoso ciclo Red → Green → Refactor:
+
+**Red** (Falhar)
+
+Você escreve um teste que descreve o comportamento desejado.
+
+Como o código ainda não existe, o teste falha.
+
+**Green** (Passar)
+
+Você escreve o mínimo de código necessário para fazer o teste passar.
+
+O objetivo é sair do estado “vermelho” (falha) para “verde” (sucesso).
+
+**Refactor** (Refatorar)
+
+Com o teste passando, você melhora o código (organiza, otimiza, remove duplicações).
+
+Os testes garantem que a refatoração não quebre nada.
+
+### Exemplo
+Teste primeiro (AAA pattern + TDD)
+```ts
+// sum.test.ts
+import { describe, it, expect } from "vitest";
+import { sum } from "./sum";
+
+describe("sum function", () => {
+  it("soma dois números corretamente", () => {
+    // Arrange & Act
+    const result = sum(2, 3);
+
+    // Assert
+    expect(result).toBe(5);
+  });
+});
+```
+
+Código depois
+```ts
+// sum.ts
+export function sum(a: number, b: number) {
+  return a + b;
+}
+```
+Primeiro escrevemos o teste (espera que 2 + 3 seja 5).
+
+O teste falha porque sum não existe.
+
+Criamos a função sum.
+
+O teste passa.
+
+Se quisermos melhorar a função (ex.: validar tipos), refatoramos com segurança.
+
+### Benefícios
+Confiança: você sabe que seu código funciona porque os testes foram escritos antes.
+
+Design melhor: obriga a pensar no comportamento antes da implementação.
+
+Refatoração segura: testes garantem que mudanças não quebrem funcionalidades.
+
+Documentação viva: os testes descrevem como o sistema deve se comportar.
+
+## Positive e Negative Testing
+são dois tipos de abordagem em testes de software que ajudam a garantir que o sistema funciona corretamente tanto em cenários esperados quanto em situações de erro.
+
+### Positive Testing
+
+O objetivo é verificar se o sistema funciona conforme o esperado quando recebe dados válidos e ações corretas.
+
+Exemplo:
+
+Testar um formulário de login com usuário e senha corretos.
+
+Espera-se que o sistema autentique e redirecione para a página inicial.
+
+### Negative Testing
+Foca em verificar como o sistema reage a dados inválidos ou ações incorretas.
+
+O objetivo é garantir que o sistema não quebre e trate erros de forma adequada.
+
+Exemplo:
+
+Testar o mesmo formulário de login com senha errada ou campo vazio.
+
+Espera-se que o sistema mostre uma mensagem de erro e não permita o acesso.
+
+## Boundary Testing
+
+é uma técnica de testes que foca em verificar o comportamento do sistema nas fronteiras dos valores válidos e inválidos.
+
+Todo sistema tem intervalos de entrada (ex.: idade entre 18 e 65 anos).
+
+Erros costumam acontecer nos limites desses intervalos (ex.: 17, 18, 65, 66).
+
+O Boundary Testing garante que o software lida corretamente com esses valores extremos.
+
+### Exemplo
+Função a ser testada
+```ts
+// ageValidator.ts
+export function isValidAge(age: number): boolean {
+  return age >= 18 && age <= 65;
+}
+```
+
+Teste com Vitest
+```ts
+// ageValidator.test.ts
+import { describe, it, expect } from "vitest";
+import { isValidAge } from "./ageValidator";
+
+describe("isValidAge - Boundary Testing", () => {
+  it("retorna true para idade mínima válida (18)", () => {
+    // Arrange & Act
+    const result = isValidAge(18);
+
+    // Assert
+    expect(result).toBe(true);
+  });
+
+  it("retorna true para idade máxima válida (65)", () => {
+    const result = isValidAge(65);
+    expect(result).toBe(true);
+  });
+
+  it("retorna false para idade abaixo do limite (17)", () => {
+    const result = isValidAge(17);
+    expect(result).toBe(false);
+  });
+
+  it("retorna false para idade acima do limite (66)", () => {
+    const result = isValidAge(66);
+    expect(result).toBe(false);
+  });
+});
+```
+
+## Parameterized Testing
+é uma técnica onde você escreve um único teste que roda várias vezes com diferentes entradas e saídas esperadas. Isso evita duplicação de código e deixa os testes mais organizados.
+
+Em vez de criar vários testes quase iguais, você define um conjunto de parâmetros (inputs e resultados esperados).
+
+O framework de testes executa o mesmo teste repetidamente, variando os parâmetros.
+
+É muito usado para validar funções matemáticas, regras de negócio ou cenários repetitivos.
+
+### Exemplo
+```ts
+import { describe, it, expect } from "vitest";
+import { sum } from "./sum";
+
+describe("sum function - parameterized testing", () => {
+  const cases = [
+    { a: 1, b: 2, expected: 3 },
+    { a: -1, b: 5, expected: 4 },
+    { a: 0, b: 0, expected: 0 },
+    { a: 10, b: -3, expected: 7 },
+  ];
+
+  it.each(cases)("soma $a + $b deve ser $expected", ({ a, b, expected }) => {
+    expect(sum(a, b)).toBe(expected);
+  });
+});
+```
+cases define os parâmetros (entradas e saída esperada).
+
+it.each roda o mesmo teste para cada caso.
+
+O nome do teste (soma $a + $b deve ser $expected) é preenchido dinamicamente.
+
+## Testing Asynchronous Code
+significa testar funções ou componentes que não retornam resultados imediatamente, mas sim depois de algum tempo (ex.: chamadas de API, timers, promessas). Como o JavaScript é assíncrono, precisamos garantir que os testes saibam esperar pela resposta antes de validar o resultado.
+
+### Exemplos
+```tsx
+import { render, screen } from "@testing-library/react";
+import { describe, it, expect } from "vitest";
+
+function AsyncComponent() {
+  return <div>{Promise.resolve("Carregado").then(() => "Carregado")}</div>;
+}
+
+describe("AsyncComponent", () => {
+  it("renderiza texto assíncrono", async () => {
+    render(<AsyncComponent />);
+    const element = await screen.findByText("Carregado");
+    expect(element).toBeInTheDocument();
+  });
+});
+
+```
+
+## getByRole
+Ele procura elementos pelo role semântico (ex.: button, textbox, heading, link).
+
+Usa a Accessibility Tree do navegador, ou seja, o mesmo que leitores de tela enxergam.
+
+Isso força você a escrever testes mais próximos da experiência real do usuário.
+
+### Opções comuns
+name → texto visível ou aria-label associado ao elemento.
+
+level → usado para headings (h1, h2, etc.).
+
+hidden → se quiser incluir elementos ocultos.
+
+```tsx
+render(<button>Enviar</button>);
+expect(screen.getByRole("button", { name: "Enviar" })).toBeInTheDocument();
+```
+
+## Screen
+É um objeto utilitário da Testing Library que representa o DOM renderizado durante o teste.
+
+Ele é basicamente um atalho global para acessar queries (getBy, queryBy, findBy, etc.) sem precisar desestruturar do render.
+
+### Diferença entre seus metódos
+**getBy...**
+Retorna o elemento se encontrado.
+
+Lança erro se não encontrado.
+
+Uso típico:
+
+Quando você espera que o elemento exista.
+
+Exemplo:
+```ts
+expect(screen.getByText("Enviar")).toBeInTheDocument();
+```
+
+**queryBy...**
+Retorna o elemento se encontrado.
+
+Retorna null se não encontrado (não lança erro).
+
+Uso típico:
+
+Quando você espera que o elemento não exista.
+
+Exemplo:
+
+```ts
+expect(screen.queryByText("Erro")).toBeNull();
+```
+
+**findBy**
+Retorna uma Promise que resolve com o elemento se encontrado.
+
+Erro: rejeita a Promise se não encontrar dentro do tempo limite.
+
+Uso típico:
+Quando você espera que o elemento apareça de forma assíncrona (ex.: após uma chamada de API, carregamento, animação).
+
+```ts
+// Suponha que o componente renderiza "Carregando..." e depois mostra "Usuário: John"
+render(<UserProfile />);
+
+// O elemento não está disponível imediatamente, mas aparece depois
+const user = await screen.findByText("Usuário: John");
+expect(user).toBeInTheDocument();
+```

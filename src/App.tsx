@@ -1,14 +1,12 @@
 import './App.css'
-import DeleteProduct from './components/ReduxToolkit/ProductApp/DeleteProduct';
+import TodoList from './components/ReactTesting/TodoList';
 
 const App = () => {
-
   return (
     <div>
-      <DeleteProduct productId={4}/>
+      <TodoList />
     </div>
   );
 };
 
 export default App
- 
