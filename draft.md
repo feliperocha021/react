@@ -3340,3 +3340,234 @@ render(<UserProfile />);
 const user = await screen.findByText("Usuário: John");
 expect(user).toBeInTheDocument();
 ```
+
+# Design System
+É um conjunto estruturado de componentes reutilizáveis, guias de estilo e regras que garantem consistência visual e funcional em interfaces digitais. Ele acelera o desenvolvimento, melhora a manutenção e fortalece a identidade do produto.
+
+## Benefícios de um Design System em React
+Consistência visual: Mesma aparência e comportamento em toda a aplicação.
+
+Reutilização: Componentes prontos evitam duplicação de código.
+
+Escalabilidade: Facilita crescimento do projeto sem perder padrão.
+
+Produtividade: Equipes entregam mais rápido, com menos retrabalho.
+
+Colaboração: Designers e desenvolvedores trabalham sobre a mesma base de regras.
+
+## Estrutura típica
+Um Design System em React geralmente inclui:
+
+Tokens de design: Variáveis para cores, tipografia, espaçamento.
+
+Componentes básicos: Botões, inputs, modais, tabelas.
+
+Componentes compostos: Cards, listas, menus.
+
+Documentação: Guia de uso, boas práticas e exemplos.
+
+Ferramentas de suporte: Storybook para visualização, testes automatizados para garantir qualidade.
+
+# Storybook
+React Storybook é uma ferramenta que permite desenvolver, testar e documentar componentes de UI em isolamento, sem precisar rodar toda a aplicação. Ele é usado por milhares de equipes para criar interfaces consistentes e escaláveis em projetos React.
+
+## Principais benefícios
+Isolamento: trabalhar em um componente sem depender de rotas ou dados da aplicação.
+
+Testes visuais: verificar estados difíceis de reproduzir em ambiente real.
+
+Consistência: ajuda a manter padrões em Design Systems.
+
+Produtividade: acelera desenvolvimento e revisão de UI.
+
+Integração: suporta React, Vue, Angular, Svelte e até React Native.
+
+## Decorator
+### Quando usar
+Contexto global: envolver todas as stories em um provider (ex.: ThemeProvider, Redux Provider, i18n Provider). Assim você simula o ambiente real da aplicação.
+
+Layout/estilo: adicionar margens, paddings ou wrappers visuais em volta das stories. Exemplo: colocar todas as stories dentro de um container com fundo cinza.
+
+Testes visuais: aplicar temas diferentes (dark mode, RTL, mobile viewport) sem precisar duplicar stories. Exemplo: um decorator que troca o background para escuro.
+
+Mock de contexto: simular dados ou estados globais (usuário logado, idioma, feature flag). Exemplo: decorator que injeta um “usuário fake” em todas as stories.
+
+### Exemplo
+```tsx
+import type { Meta } from "@storybook/react";
+import Button from "./Button";
+import { ThemeProvider } from "../theme";
+
+const meta: Meta<typeof Button> = {
+  title: "Button",
+  component: Button,
+  decorators: [
+    (Story) => (
+      <ThemeProvider theme="dark">
+        <div style={{ padding: "20px", background: "#333" }}>
+          <Story />
+        </div>
+      </ThemeProvider>
+    ),
+  ],
+};
+export default meta;
+```
+
+# Style Dictionary
+Biblioteca criada pela Amazon para gerenciar design tokens (cores, tipografia, espaçamento, bordas, etc.) e gerar arquivos prontos para múltiplas plataformas.
+
+Com o objetivo de garantir consistência visual entre web, mobile e design, evitando duplicação de valores.
+
+Você define tokens em JSON/YAML.
+
+Configura quais plataformas quer gerar (CSS, JS, Android, iOS).
+
+Executa o build → ele gera os arquivos automaticamente.
+
+## Exemplo
+
+1. Tokens (tokens.json)
+```json
+{
+  "color": {
+    "primary": { "value": "#007bff" },
+    "secondary": { "value": "#6c757d" }
+  },
+  "spacing": {
+    "medium": { "value": "16px" }
+  }
+}
+```
+
+2. Configuração (config.json)
+```json
+{
+  "source": ["tokens.json"],
+  "platforms": {
+    "css": {
+      "transformGroup": "css",
+      "buildPath": "build/css/",
+      "files": [
+        { "destination": "variables.css", "format": "css/variables" }
+      ]
+    },
+    "js": {
+      "transformGroup": "js",
+      "buildPath": "build/js/",
+      "files": [
+        { "destination": "tokens.js", "format": "javascript/es6" }
+      ]
+    }
+  }
+}
+```
+
+3. Executar
+```bash
+npx style-dictionary build
+```
+Saídas geradas
+CSS (variables.css)
+```css
+:root {
+  --color-primary: #007bff;
+  --color-secondary: #6c757d;
+  --spacing-medium: 16px;
+}
+```
+
+JS (tokens.js)
+```js
+export const color = {
+  primary: "#007bff",
+  secondary: "#6c757d"
+};
+
+export const spacing = {
+  medium: "16px"
+};
+```
+Agora você pode importar tokens.js no React ou usar variables.css no Tailwind.
+
+# CVA
+Definição: Biblioteca que ajuda a organizar classes CSS em componentes React (ou outros frameworks) quando existem múltiplas variantes (ex.: tamanho, cor, estado).
+
+Problema que resolve:
+Usar apenas clsx funciona bem para condições simples.
+
+Mas quando você tem várias combinações de variantes (ex.: primary + large + fullWidth), o código fica difícil de manter.
+
+Solução: O CVA centraliza todas as variações em um só lugar, permitindo gerar classes dinamicamente com base em props.
+
+## Estutura Básica
+```tsx
+import { cva } from "class-variance-authority";
+
+// Definição das variantes
+const button = cva(
+  // classes base sempre aplicadas
+  "inline-flex items-center justify-center font-medium rounded transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2",
+  {
+    variants: {
+      intent: {
+        primary: "bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500",
+        secondary: "bg-gray-600 text-white hover:bg-gray-700 focus:ring-gray-500",
+        danger: "bg-red-600 text-white hover:bg-red-700 focus:ring-red-500",
+      },
+      size: {
+        small: "px-2 py-1 text-sm",
+        medium: "px-4 py-2 text-base",
+        large: "px-6 py-3 text-lg",
+      },
+      fullWidth: {
+        true: "w-full",
+        false: "w-auto",
+      },
+    },
+    defaultVariants: {
+      intent: "primary",
+      size: "medium",
+      fullWidth: false,
+    },
+  }
+);
+
+// Uso no componente
+const Button = ({ intent, size, fullWidth, children }) => {
+  return <button className={button({ intent, size, fullWidth })}>{children}</button>;
+};
+```
+Usando o componente
+```tsx
+<Button intent="primary" size="large">Salvar</Button>
+<!-- classes: "base-button btn-primary btn-large w-auto" -->
+
+<Button intent="secondary" size="small" fullWidth={true}>Cancelar</Button>
+<!-- classes: "base-button btn-secondary btn-small w-full" -->
+
+<Button>Default</Button>
+<!-- classes: "base-button btn-primary btn-medium w-auto" -->
+```
+
+# Monorepo
+Definição: Um monorepo (monolithic repository) é um repositório único que contém vários projetos distintos, mas relacionados — por exemplo, uma aplicação React, uma biblioteca de componentes e utilitários de backend.
+
+Não é monolito: Diferente de um monolito, cada projeto pode ser independente, com seu próprio ciclo de vida, mas todos vivem lado a lado.
+
+## Vantagens em projetos React
+Compartilhamento de código: Componentes e hooks podem ser reutilizados entre diferentes apps sem precisar publicar pacotes no npm.
+
+Consistência de dependências: Todas as versões de React, TypeScript e bibliotecas ficam centralizadas, evitando conflitos.
+
+Commits atômicos: Alterações que afetam múltiplos pacotes são feitas em um único commit.
+
+Ferramentas unificadas: Testes, lint e builds são configurados uma vez e aplicados a todos os projetos.
+
+Escalabilidade: Facilita a criação de design systems, bibliotecas internas e múltiplos frontends que compartilham lógica.
+
+## Ferramentas Populares
+Nx:	Cache inteligente, plugins para React/Node	Fullstack apps com React + API
+Turborepo: Pipelines paralelos, integração com Vercel	Monorepos frontend modernos
+Lerna: Gerenciamento de pacotes, versionamento	Projetos com múltiplas libs React
+Yarn Workspaces / PNPM:	Gestão de dependências compartilhadas	Simplificação de instalação
